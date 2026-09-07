@@ -76,33 +76,43 @@ plugins:
         - locale: en
           name: English
           build: true
+          site_description: Assembly, firmware and operation of iDryer ecosystem devices, plus developer documentation.
         - locale: de
           name: Deutsch
           build: true
+          site_description: Aufbau, Firmware und Betrieb der Geräte des iDryer-Ökosystems sowie Entwicklerdokumentation.
         - locale: fr
           name: Français
           build: true
+          site_description: Montage, firmware et utilisation des appareils de l'écosystème iDryer, ainsi que la documentation pour les développeurs.
         - locale: es
           name: Español
           build: true
+          site_description: Montaje, firmware y funcionamiento de los dispositivos del ecosistema iDryer, además de documentación para desarrolladores.
         - locale: cs
           name: Čeština
           build: true
+          site_description: Sestavení, firmware a provoz zařízení ekosystému iDryer a dokumentace pro vývojáře.
         - locale: ja
           name: 日本語
           build: true
+          site_description: iDryer エコシステム機器の組み立て、ファームウェア、運用、および開発者向けドキュメント。
         - locale: pt
           name: Português
           build: true
+          site_description: Montagem, firmware e utilização dos dispositivos do ecossistema iDryer, além de documentação para programadores.
         - locale: pt-BR
           name: Português (Brasil)
           build: true
+          site_description: Montagem, firmware e operação dos dispositivos do ecossistema iDryer, além de documentação para desenvolvedores.
         - locale: zh
           name: 中文 (简体)
           build: true
+          site_description: iDryer 生态系统设备的组装、固件与使用，以及开发者文档。
         - locale: zh-Hant
           name: 中文 (繁體)
           build: true
+          site_description: iDryer 生態系統裝置的組裝、韌體與使用，以及開發者文件。
   - awesome-pages
   - glightbox
   - optimize:
@@ -119,6 +129,7 @@ hooks:
   - hooks/nav_order.py
   - hooks/edit_url.py
   - hooks/asset_links.py
+  - hooks/seo_sitemap.py
 
 markdown_extensions:
   - admonition

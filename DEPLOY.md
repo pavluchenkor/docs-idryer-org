@@ -99,3 +99,48 @@ docker-compose stop && docker-compose rm -f && docker-compose up -d
 ```
 `rm -f` без `-v` тома не трогает (кэш сборки — named volume, `site` — bind-mount).
 Долгосрочно — поставить `docker-compose-plugin` и перейти на `docker compose`.
+
+## D. SEO: редиректы со старых URL и сайтмап
+
+> Причина: Search Console на 2026-09-07 показала 35 проиндексированных страниц
+> против 2655 непроиндексированных, показы упали со ~100 до ~7 в день.
+> Разбор — 287 страниц «Не найдено (404)» после смены структуры URL плюс
+> сайтмап, которому Google не доверяет.
+
+### D1. Сайтмап и языковые ссылки (в репо, применяется само)
+`hooks/seo_sitemap.py` на каждой сборке:
+- ставит `lastmod` по mtime исходного `.md` вместо даты сборки. Было: все 2245
+  URL с одинаковой датой, обновлялась при каждом пуше в любой продуктовый репо —
+  Google использует `lastmod`, только если он «consistently and verifiably
+  accurate», иначе перестаёт ему доверять;
+- убирает `changefreq` (Google его игнорирует — документировано);
+- выкидывает из сайтмапа служебные `/404/`, `/not-found/`, `/img/` (33 URL);
+- добавляет `x-default` в hreflang;
+- делает hreflang в HTML абсолютными — спецификация требует полных URL
+  «including the transport method», относительные игнорируются.
+
+Отдельно в `mkdocs.yml` заданы `site_description` по языкам: раньше на всех
+11 локалях в мета-описании стоял русский текст.
+
+### D2. Редиректы (правка nginx на сервере — вручную)
+Два файла в репо:
+- `nginx-00-legacy-redirects.conf` — таблица «старый URL → новый» (100 точных
+  правил + 18 префиксных). Имя с `00-` не случайно: `conf.d/*.conf` включается
+  по алфавиту, а `map` должен быть объявлен раньше использующего его `server`.
+- `nginx-dev.idryer.org.conf` — заменяет прежний конфиг, где весь dev-домен
+  редиректился на главную. Теперь постранично: `dev/core/…` → `docs/development/core/…`.
+
+Применение:
+```
+cd /opt/docs-idryer-org && git pull
+cp nginx-00-legacy-redirects.conf /etc/nginx/conf.d/00-legacy-redirects.conf
+cp nginx-new.docs.idryer.org.conf /etc/nginx/conf.d/new.docs.idryer.org.conf
+cp nginx-dev.idryer.org.conf      /etc/nginx/conf.d/dev.idryer.org.conf
+nginx -t && nginx -s reload
+```
+Проверка (должно быть 301 на новый адрес, а не 404):
+```
+curl -sI https://docs.idryer.org/iDryer-Unit/assembly/ | head -3
+curl -sI https://dev.idryer.org/core/ | head -3
+```
+Редиректы держать **минимум год** — столько Google переносит сигналы.
