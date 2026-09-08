@@ -144,3 +144,33 @@ curl -sI https://docs.idryer.org/iDryer-Unit/assembly/ | head -3
 curl -sI https://dev.idryer.org/core/ | head -3
 ```
 Редиректы держать **минимум год** — столько Google переносит сигналы.
+
+### D3. Что закрыто во второй проход (сверка с Search Essentials)
+Google формулирует три минимальных требования: Googlebot не заблокирован,
+страница отдаёт 200, содержимое индексируемо. По ним проверено отдельно:
+
+| Дыра | Было | Стало |
+|---|---|---|
+| `new.docs.idryer.org` | весь сайт со статусом 200 = дубль на втором хосте | 301 на `docs.idryer.org` с сохранением пути |
+| `/index.html`, `/en/index.html` | 200, дубль каталога | 301 на каталог |
+| `/404/`, `/not-found/`, `/img/` | 200 и индексируемы | `X-Robots-Tag: noindex, follow` |
+| `/img/` в меню | ссылка «Назад: Images» в футере главной | скрыта через `docs/img/.pages` |
+
+`rel=canonical` на дублях стоял верный, но документация по канонизации прямо
+ранжирует сигналы: редирект сильнее canonical, и для устаревшего дубля
+рекомендован именно он.
+
+Две вещи, которые ломать нельзя и потому оставлены живыми:
+- `new.docs.idryer.org/hooks/` и `dev.idryer.org/hooks/` проксируются на билдер.
+  На эти адреса настроены GitHub-вебхуки ВСЕХ продуктовых репо; POST по
+  редиректу не переотправляется, так что 301 на них остановил бы сборку.
+- `/not-found/` остаётся целью `error_page`, поэтому страница должна отвечать,
+  а не исчезнуть — закрыта заголовком, а не удалением.
+
+Проверка после reload:
+```
+curl -sI https://new.docs.idryer.org/development/core/ | head -3   # 301
+curl -s -o /dev/null -w '%{http_code}\n' https://new.docs.idryer.org/hooks/rebuild  # 200
+curl -sI https://docs.idryer.org/404/ | grep -i x-robots            # noindex
+curl -s -o /dev/null -w '%{http_code}\n' https://docs.idryer.org/   # 200, не цикл
+```
