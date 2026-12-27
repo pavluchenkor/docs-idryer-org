@@ -44,8 +44,6 @@ repos:
     url: https://github.com/pavluchenkor/iDryer-Unit.git
   - mount: projects/idryer/link
     url: https://github.com/pavluchenkor/iDryer-Link.git
-  - mount: projects/idryer/pixel
-    url: https://github.com/pavluchenkor/idryer-pixel.git
   # - mount: projects/idryer/screen
   #   url: https://github.com/pavluchenkor/iDryer-Screen.git
 
@@ -60,6 +58,10 @@ repos:
   # — Storage (одиночный раздел) —
   - mount: projects/storage
     url: https://github.com/pavluchenkor/iDryer-Storage.git
+
+  # — PIXEL (одиночный раздел) —
+  - mount: projects/pixel
+    url: https://github.com/pavluchenkor/idryer-pixel.git
 
   # — Portal (одиночный раздел) —
   - mount: projects/portal
