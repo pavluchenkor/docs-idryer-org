@@ -44,6 +44,8 @@ repos:
     url: https://github.com/pavluchenkor/iDryer-Unit.git
   - mount: projects/idryer/link
     url: https://github.com/pavluchenkor/iDryer-Link.git
+  - mount: projects/idryer/pixel
+    url: https://github.com/pavluchenkor/idryer-pixel.git
   # - mount: projects/idryer/screen
   #   url: https://github.com/pavluchenkor/iDryer-Screen.git
 
